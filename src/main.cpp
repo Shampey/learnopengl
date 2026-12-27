@@ -1,5 +1,8 @@
 #include "shader.h"
 #include "camera.h"
+#include "vertex.h"
+#include "mesh.h"
+#include "cube.h"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -67,56 +70,7 @@ int main()
 
     Shader shader("shaders/vertex.glsl", "shaders/fragment.glsl");
 
-    float vertices[] = 
-    {
-        // front face (red)
-        -0.5f, -0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-         0.5f, -0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-         0.5f,  0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-         0.5f,  0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-        -0.5f,  0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-        -0.5f, -0.5f, -0.5f,  0.90f, 0.20f, 0.20f,
-
-        // back face (green)
-        -0.5f, -0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-         0.5f, -0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-         0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-         0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-        -0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-        -0.5f, -0.5f,  0.5f,  0.20f, 0.80f, 0.20f,
-
-        // left face (blue)
-        -0.5f,  0.5f,  0.5f,  0.20f, 0.30f, 0.90f,
-        -0.5f,  0.5f, -0.5f,  0.20f, 0.30f, 0.90f,
-        -0.5f, -0.5f, -0.5f,  0.20f, 0.30f, 0.90f,
-        -0.5f, -0.5f, -0.5f,  0.20f, 0.30f, 0.90f,
-        -0.5f, -0.5f,  0.5f,  0.20f, 0.30f, 0.90f,
-        -0.5f,  0.5f,  0.5f,  0.20f, 0.30f, 0.90f,
-
-        // right face (yellow)
-         0.5f,  0.5f,  0.5f,  0.90f, 0.80f, 0.20f,
-         0.5f,  0.5f, -0.5f,  0.90f, 0.80f, 0.20f,
-         0.5f, -0.5f, -0.5f,  0.90f, 0.80f, 0.20f,
-         0.5f, -0.5f, -0.5f,  0.90f, 0.80f, 0.20f,
-         0.5f, -0.5f,  0.5f,  0.90f, 0.80f, 0.20f,
-         0.5f,  0.5f,  0.5f,  0.90f, 0.80f, 0.20f,
-
-        // bottom face (purple)
-        -0.5f, -0.5f, -0.5f,  0.70f, 0.30f, 0.90f,
-         0.5f, -0.5f, -0.5f,  0.70f, 0.30f, 0.90f,
-         0.5f, -0.5f,  0.5f,  0.70f, 0.30f, 0.90f,
-         0.5f, -0.5f,  0.5f,  0.70f, 0.30f, 0.90f,
-        -0.5f, -0.5f,  0.5f,  0.70f, 0.30f, 0.90f,
-        -0.5f, -0.5f, -0.5f,  0.70f, 0.30f, 0.90f,
-
-        // top face (cyan)
-        -0.5f,  0.5f, -0.5f,  0.20f, 0.80f, 0.85f,
-         0.5f,  0.5f, -0.5f,  0.20f, 0.80f, 0.85f,
-         0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.85f,
-         0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.85f,
-        -0.5f,  0.5f,  0.5f,  0.20f, 0.80f, 0.85f,
-        -0.5f,  0.5f, -0.5f,  0.20f, 0.80f, 0.85f
-    };
+    std::vector<Vertex> vertices = getCubeVertices();
 
     glm::vec3 cubePositions[] = 
     {
@@ -132,24 +86,8 @@ int main()
         glm::vec3(-1.3f,  1.0f, -1.5f)  
     };
 
-    unsigned int VBO, VAO;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glBindVertexArray(VAO);
+    Mesh cube(vertices);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-
-    /* MAIN LOOP */
     while(!glfwWindowShouldClose(window)) 
     {
         float currentFrame = static_cast<float>(glfwGetTime());
@@ -158,15 +96,12 @@ int main()
 
         process_input(window);
 
-        /* RENDERING */
         glClearColor(BG_COLOR.r, BG_COLOR.g, BG_COLOR.b, BG_COLOR.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         shader.use();
 
-        glBindVertexArray(VAO);
-
-        glm::mat4 view = camera.GetViewMatrix();
+        glm::mat4 view = camera.getViewMatrix();
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT), 0.1f, 100.0f);
 
         shader.setMat4("projection", projection);
@@ -180,16 +115,12 @@ int main()
             model = glm::rotate(model, glm::radians(angle), glm::vec3(0.5f, 1.0f, 0.0f));  
 
             shader.setMat4("model", model);
-            glDrawArrays(GL_TRIANGLES, 0, 36);
+            cube.draw();
         }
 
-        /* Swap buffers and handle events */
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
-
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
 
     glfwTerminate();
     return 0;
@@ -219,12 +150,12 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
     lastX = xpos;
     lastY = ypos;
 
-    camera.ProcessMouseMovement(xoffset, yoffset);
+    camera.processMouseMovement(xoffset, yoffset);
 }
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) 
 {
-    camera.ProcessMouseScroll(static_cast<float>(yoffset));
+    camera.processMouseScroll(static_cast<float>(yoffset));
 }
 
 void process_input(GLFWwindow *window) 
@@ -233,15 +164,15 @@ void process_input(GLFWwindow *window)
         glfwSetWindowShouldClose(window, true);
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.ProcessKeyboard(FORWARD, deltaTime);
+        camera.processKeyboard(FORWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.ProcessKeyboard(BACKWARD, deltaTime);
+        camera.processKeyboard(BACKWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.ProcessKeyboard(LEFT, deltaTime);
+        camera.processKeyboard(LEFT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.ProcessKeyboard(RIGHT, deltaTime);
+        camera.processKeyboard(RIGHT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
-        camera.ProcessKeyboard(DOWN, deltaTime);
+        camera.processKeyboard(DOWN, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
-        camera.ProcessKeyboard(UP, deltaTime);
+        camera.processKeyboard(UP, deltaTime);
 }
