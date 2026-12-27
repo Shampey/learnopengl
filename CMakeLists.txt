@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(my_opengl LANGUAGES C CXX)
+project(learnopengl LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,7 +15,9 @@ add_subdirectory(external/glm)
 add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 
-add_executable(app src/main.cpp)
+file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+add_executable(app ${SOURCES})
+
 target_link_libraries(app PRIVATE glfw glad glm::glm)
 
 target_compile_definitions(app PRIVATE
