@@ -47,15 +47,12 @@ int main() {
         std::cout << "Failed to initialize GLAD" << std::endl;
         return -1;
     }
-    
 
     /* where the real code goes */
 
     glEnable(GL_DEPTH_TEST);
 
     Shader shader("shaders/vertex.glsl", "shaders/fragment.glsl");
-
-    
 
     float vertices[] = {
         // front face (red)
