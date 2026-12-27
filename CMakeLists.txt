@@ -20,5 +20,3 @@ target_link_libraries(app PRIVATE glfw glad glm::glm)
 
 target_compile_definitions(app PRIVATE
     PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
-
-
