@@ -5,11 +5,11 @@
 class Mesh
 {
 public:
-    Mesh(const std::vector<Vertex>& vertices);
+    explicit Mesh(const std::vector<Vertex>& vertices);
     ~Mesh();
     Mesh(const Mesh&) = delete;
     Mesh& operator=(const Mesh&) = delete;
-    void draw() const;
+    void Draw() const;
 
 private:
     unsigned int vao = 0;

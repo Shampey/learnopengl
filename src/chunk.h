@@ -2,16 +2,30 @@
 
 #include "vertex.h"
 #include "block.h"
+#include "mesh.h"
+
+#include <glm/glm.hpp>
+
+#include <memory>
 
 class Chunk
 {
 public:
     static constexpr int SIZE = 16;
 
-    Chunk();
+    // TODO: cubic chunks?
+    explicit Chunk(glm::ivec2 coords);
 
-    BlockType get(int x, int y, int z) const;
-    std::vector<Vertex> buildVertices() const;
+    // TODO: private these two?
+    BlockType GetBlockType(int x, int y, int z) const;
+    std::vector<Vertex> BuildVertices() const;
+
+    glm::ivec2 GetOffset() const;
+
+    void RebuildMesh();
+    void Draw() const;
 private:
+    glm::ivec2 chunkCoordinates; // y is z
+    std::unique_ptr<Mesh> mesh;
     BlockType blocks[SIZE][SIZE][SIZE] = {}; // all blocks are initialized to air
 };

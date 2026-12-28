@@ -23,12 +23,12 @@ Camera::Camera(float posX, float posY, float posZ, float upX, float upY, float u
     updateCameraVectors();
 }
 
-glm::mat4 Camera::getViewMatrix() 
+glm::mat4 Camera::GetViewMatrix() 
 {
     return glm::lookAt(Position, Position + Front, Up);
 }
 
-void Camera::processKeyboard(Camera_Movement direction, float deltaTime) 
+void Camera::ProcessKeyboard(Camera_Movement direction, float deltaTime) 
 {
     float velocity = MovementSpeed * deltaTime;
     if (direction == FORWARD)
@@ -45,7 +45,7 @@ void Camera::processKeyboard(Camera_Movement direction, float deltaTime)
         Position -= Up * velocity;
 }
 
-void Camera::processMouseMovement(float xoffset, float yoffset, GLboolean constrainPitch) 
+void Camera::ProcessMouseMovement(float xoffset, float yoffset, GLboolean constrainPitch) 
 {
     xoffset *= MouseSensitivity;
     yoffset *= MouseSensitivity;
@@ -66,7 +66,7 @@ void Camera::processMouseMovement(float xoffset, float yoffset, GLboolean constr
     updateCameraVectors();
 }
 
-void Camera::processMouseScroll(float yoffset) 
+void Camera::ProcessMouseScroll(float yoffset) 
 {
     Zoom -= (float)yoffset;
     if (Zoom < 1.0f)

@@ -12,14 +12,17 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <iostream>
+#include <utility>
 
 void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void processInput(GLFWwindow *window);
 
-const unsigned int SCR_WIDTH = 1200;
-const unsigned int SCR_HEIGHT = 800;
+const unsigned int SCR_WIDTH = 1800;
+const unsigned int SCR_HEIGHT = 1200;
+
+const unsigned int RENDER_DISTANCE = 4;
 
 const glm::vec4 BG_COLOR(0.2f, 0.5f, 0.6f, 1.0f);
 
@@ -33,6 +36,7 @@ float lastFrame = 0.0f;
 
 int main() 
 {
+    std::cout << "Hello World!" << std::endl;
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -72,10 +76,18 @@ int main()
 
     Shader shader("shaders/vertex.glsl", "shaders/fragment.glsl");
 
-    Chunk chunk;
-    std::vector<Vertex> vertices = chunk.buildVertices();
+    std::vector<Chunk> chunks;    
 
-    Mesh chunk_mesh(vertices);
+    // TODO: radial chunk-loading
+    for (unsigned int x = -RENDER_DISTANCE; x < RENDER_DISTANCE; x++) {
+        for (unsigned int z = -RENDER_DISTANCE; z < RENDER_DISTANCE; z++) {
+            Chunk current(glm::ivec2(x, z));
+            current.RebuildMesh();
+
+            chunks.push_back(std::move(current));
+            std::cout << "chunk pushed" << std::endl;
+        }
+    }
 
     while(!glfwWindowShouldClose(window)) 
     {
@@ -88,18 +100,22 @@ int main()
         glClearColor(BG_COLOR.r, BG_COLOR.g, BG_COLOR.b, BG_COLOR.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        shader.use();
+        shader.Use();
 
-        glm::mat4 view = camera.getViewMatrix();
+        glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT), 0.1f, 100.0f);
 
-        shader.setMat4("projection", projection);
-        shader.setMat4("view", view);
+        shader.SetMat4("projection", projection);
+        shader.SetMat4("view", view);
 
-        glm::mat4 model = glm::mat4(1.0f);
+        for (Chunk& chunk : chunks)
+        {
+            glm::mat4 model = glm::mat4(1.0f);
+            glm::ivec2 offset = chunk.GetOffset();
+            model = glm::translate(model, glm::vec3(offset.x, 0.0f, offset.y));
 
-        shader.setMat4("model", model);
-        chunk_mesh.draw();
+            chunk.Draw();
+        }
 
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -133,7 +149,7 @@ void mouseCallback(GLFWwindow* window, double xposIn, double yposIn)
     lastX = xpos;
     lastY = ypos;
 
-    camera.processMouseMovement(xoffset, yoffset);
+    camera.ProcessMouseMovement(xoffset, yoffset);
 }
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -154,15 +170,15 @@ void processInput(GLFWwindow *window)
         glfwSetWindowShouldClose(window, true);
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.processKeyboard(FORWARD, deltaTime);
+        camera.ProcessKeyboard(FORWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.processKeyboard(BACKWARD, deltaTime);
+        camera.ProcessKeyboard(BACKWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.processKeyboard(LEFT, deltaTime);
+        camera.ProcessKeyboard(LEFT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.processKeyboard(RIGHT, deltaTime);
+        camera.ProcessKeyboard(RIGHT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
-        camera.processKeyboard(DOWN, deltaTime);
+        camera.ProcessKeyboard(DOWN, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
-        camera.processKeyboard(UP, deltaTime);
+        camera.ProcessKeyboard(UP, deltaTime);
 }
