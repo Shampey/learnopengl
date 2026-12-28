@@ -69,6 +69,8 @@ int main()
 
     glEnable(GL_DEPTH_TEST);
 
+    glEnable(GL_CULL_FACE);
+
     Shader shader("shaders/vertex.glsl", "shaders/fragment.glsl");
 
     std::vector<Vertex> vertices = getCubeVertices();
