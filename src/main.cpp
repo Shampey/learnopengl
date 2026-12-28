@@ -15,7 +15,6 @@
 
 void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
-void scrollCallback(GLFWwindow* window, double xoffset, double yoffset);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void processInput(GLFWwindow *window);
 
@@ -60,7 +59,6 @@ int main()
     }
 
     glfwSetCursorPosCallback(window, mouseCallback);
-    glfwSetScrollCallback(window, scrollCallback);
     glfwSetKeyCallback(window, keyCallback);
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -159,11 +157,6 @@ void mouseCallback(GLFWwindow* window, double xposIn, double yposIn)
     lastY = ypos;
 
     camera.processMouseMovement(xoffset, yoffset);
-}
-
-void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) 
-{
-    camera.processMouseScroll(static_cast<float>(yoffset));
 }
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
