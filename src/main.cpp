@@ -1,8 +1,5 @@
 #include "shader.h"
 #include "camera.h"
-#include "vertex.h"
-#include "mesh.h"
-#include "block.h"
 #include "chunk.h"
 
 #include <glad/glad.h>
@@ -21,8 +18,8 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void processInput(GLFWwindow *window);
 
-constexpr unsigned int SCR_WIDTH = 1800;
-constexpr unsigned int SCR_HEIGHT = 1200;
+constexpr unsigned int SCR_WIDTH = 1500;
+constexpr unsigned int SCR_HEIGHT = 1000;
 
 constexpr int RENDER_DISTANCE = 16;
 
