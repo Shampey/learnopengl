@@ -3,6 +3,7 @@
 #include "vertex.h"
 #include "mesh.h"
 #include "cube.h"
+#include "block.h"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -12,17 +13,18 @@
 
 #include <iostream>
 
-void framebuffer_size_callback(GLFWwindow *window, int width, int height);
-void mouse_callback(GLFWwindow* window, double xpos, double ypos);
-void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-void process_input(GLFWwindow *window);
+void framebufferSizeCallback(GLFWwindow *window, int width, int height);
+void mouseCallback(GLFWwindow* window, double xpos, double ypos);
+void scrollCallback(GLFWwindow* window, double xoffset, double yoffset);
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+void processInput(GLFWwindow *window);
 
 const unsigned int SCR_WIDTH = 1200;
 const unsigned int SCR_HEIGHT = 800;
 
 const glm::vec4 BG_COLOR(0.2f, 0.5f, 0.6f, 1.0f);
 
-Camera camera(glm::vec3(0.0f, 0.0f, 3.0f));
+Camera camera(glm::vec3(0.0f, 3.0f, 0.0f));
 float lastX = SCR_WIDTH / 2.0f;
 float lastY = SCR_HEIGHT / 2.0f;
 bool firstMouse = true;
@@ -49,7 +51,7 @@ int main()
         return -1;
     }
     glfwMakeContextCurrent(window);
-    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) 
     {
@@ -57,8 +59,9 @@ int main()
         return -1;
     }
 
-    glfwSetCursorPosCallback(window, mouse_callback);
-    glfwSetScrollCallback(window, scroll_callback);
+    glfwSetCursorPosCallback(window, mouseCallback);
+    glfwSetScrollCallback(window, scrollCallback);
+    glfwSetKeyCallback(window, keyCallback);
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
@@ -88,13 +91,20 @@ int main()
 
     Mesh cube(vertices);
 
+    std::vector<Block> blocks;
+    for (unsigned int x = 0; x < 16; x++) {
+        for (unsigned int z = 0; z < 16; z++) {
+            blocks.push_back({{static_cast<float>(x), 0.0f, static_cast<float>(z)}, BlockType::Grass});
+        }
+    }
+
     while(!glfwWindowShouldClose(window)) 
     {
         float currentFrame = static_cast<float>(glfwGetTime());
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        process_input(window);
+        processInput(window);
 
         glClearColor(BG_COLOR.r, BG_COLOR.g, BG_COLOR.b, BG_COLOR.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -107,12 +117,10 @@ int main()
         shader.setMat4("projection", projection);
         shader.setMat4("view", view);
 
-        for (unsigned int i = 0; i < 10; i++) 
+        for (Block block : blocks)
         {
             glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, cubePositions[i]);
-            float angle = 20 * i;
-            model = glm::rotate(model, glm::radians(angle), glm::vec3(0.5f, 1.0f, 0.0f));  
+            model = glm::translate(model, block.position);
 
             shader.setMat4("model", model);
             cube.draw();
@@ -127,12 +135,12 @@ int main()
 }
 
 
-void framebuffer_size_callback(GLFWwindow *window, int width, int height) 
+void framebufferSizeCallback(GLFWwindow *window, int width, int height) 
 {
     glViewport(0, 0, width, height);
 }
 
-void mouse_callback(GLFWwindow* window, double xposIn, double yposIn) 
+void mouseCallback(GLFWwindow* window, double xposIn, double yposIn) 
 {
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
@@ -153,13 +161,25 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
     camera.processMouseMovement(xoffset, yoffset);
 }
 
-void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) 
+void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) 
 {
     camera.processMouseScroll(static_cast<float>(yoffset));
 }
 
-void process_input(GLFWwindow *window) 
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
+    static bool wireframe = false;
+
+    if (key == GLFW_KEY_F && action == GLFW_PRESS) {
+        wireframe = !wireframe;
+        glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
+    }
+}
+
+void processInput(GLFWwindow *window) 
+{
+    static bool wireframe = false;
+
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
