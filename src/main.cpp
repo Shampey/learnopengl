@@ -10,6 +10,8 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/string_cast.hpp>
 
 #include <iostream>
 #include <utility>
@@ -19,10 +21,10 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void processInput(GLFWwindow *window);
 
-const unsigned int SCR_WIDTH = 1800;
-const unsigned int SCR_HEIGHT = 1200;
+constexpr unsigned int SCR_WIDTH = 1800;
+constexpr unsigned int SCR_HEIGHT = 1200;
 
-const unsigned int RENDER_DISTANCE = 4;
+constexpr int RENDER_DISTANCE = 16;
 
 const glm::vec4 BG_COLOR(0.2f, 0.5f, 0.6f, 1.0f);
 
@@ -79,13 +81,14 @@ int main()
     std::vector<Chunk> chunks;    
 
     // TODO: radial chunk-loading
-    for (unsigned int x = -RENDER_DISTANCE; x < RENDER_DISTANCE; x++) {
-        for (unsigned int z = -RENDER_DISTANCE; z < RENDER_DISTANCE; z++) {
+    for (int x = -RENDER_DISTANCE; x < RENDER_DISTANCE; x++) 
+    {
+        for (int z = -RENDER_DISTANCE; z < RENDER_DISTANCE; z++) 
+        {
             Chunk current(glm::ivec2(x, z));
             current.RebuildMesh();
 
             chunks.push_back(std::move(current));
-            std::cout << "chunk pushed" << std::endl;
         }
     }
 
@@ -103,7 +106,7 @@ int main()
         shader.Use();
 
         glm::mat4 view = camera.GetViewMatrix();
-        glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT), 0.1f, 100.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(45.0f), static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT), 0.1f, static_cast<float>(RENDER_DISTANCE * Chunk::SIZE));
 
         shader.SetMat4("projection", projection);
         shader.SetMat4("view", view);
@@ -112,7 +115,9 @@ int main()
         {
             glm::mat4 model = glm::mat4(1.0f);
             glm::ivec2 offset = chunk.GetOffset();
+
             model = glm::translate(model, glm::vec3(offset.x, 0.0f, offset.y));
+            shader.SetMat4("model", model); // don't forget this :sob:
 
             chunk.Draw();
         }
@@ -156,9 +161,14 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 {
     static bool wireframe = false;
 
-    if (key == GLFW_KEY_F && action == GLFW_PRESS) {
+    if (key == GLFW_KEY_F && action == GLFW_PRESS) 
+    {
         wireframe = !wireframe;
         glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
+    }
+    if (key == GLFW_KEY_F3 && action == GLFW_PRESS) 
+    {
+        std::cout << "Camera Position: " + glm::to_string(camera.Position) << std::endl;
     }
 }
 
