@@ -128,9 +128,7 @@ int main()
         for (Chunk& chunk : chunks)
         {
             if (!chunk.IsWithinCameraFrustum(cameraPlanes))
-            {
                 continue;
-            }
 
             glm::ivec2 offset = chunk.GetOffset();
 
@@ -185,14 +183,12 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
         wireframe = !wireframe;
         glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
     }
+
     if (key == GLFW_KEY_F3 && action == GLFW_PRESS) 
-    {
         std::cout << "Camera Position: " + glm::to_string(camera.Position) << std::endl;
-    }
+
     if (key == GLFW_KEY_P && action == GLFW_PRESS)
-    {
         freezeFrustum = !freezeFrustum;
-    }
 }
 
 void processInput(GLFWwindow *window) 
