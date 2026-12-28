@@ -7,6 +7,7 @@
 #include <glm/glm.hpp>
 
 #include <memory>
+#include <array>
 
 class Chunk
 {
@@ -21,6 +22,7 @@ public:
     std::vector<Vertex> BuildVertices() const;
 
     glm::ivec2 GetOffset() const;
+    bool IsWithinCameraFrustum(std::array<glm::vec4, 6> planes) const;
 
     void RebuildMesh();
     void Draw() const;

@@ -12,6 +12,7 @@
 
 #include <iostream>
 #include <utility>
+#include <array>
 
 void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
@@ -21,7 +22,7 @@ void processInput(GLFWwindow *window);
 constexpr unsigned int SCR_WIDTH = 1500;
 constexpr unsigned int SCR_HEIGHT = 1000;
 
-constexpr int RENDER_DISTANCE = 16;
+constexpr int RENDER_DISTANCE = 8;
 
 const glm::vec4 BG_COLOR(0.2f, 0.5f, 0.6f, 1.0f);
 
@@ -32,6 +33,8 @@ bool firstMouse = true;
 
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
+
+bool freezeFrustum = false;
 
 int main() 
 {
@@ -89,6 +92,8 @@ int main()
         }
     }
 
+    std::array<glm::vec4, 6> cameraPlanes;
+
     while(!glfwWindowShouldClose(window)) 
     {
         float currentFrame = static_cast<float>(glfwGetTime());
@@ -108,11 +113,28 @@ int main()
         shader.SetMat4("projection", projection);
         shader.SetMat4("view", view);
 
+        // i do not understand linear algebra enough to understand this
+        if (!freezeFrustum)
+        {
+            glm::mat4 m = glm::transpose(projection * view);
+
+            cameraPlanes = {
+                m[3] + m[0],  m[3] - m[0], // left, right
+                m[3] + m[1],  m[3] - m[1], // bottom, top
+                m[3] + m[2],  m[3] - m[2], // near, far
+            };
+        }
+
         for (Chunk& chunk : chunks)
         {
-            glm::mat4 model = glm::mat4(1.0f);
+            if (!chunk.IsWithinCameraFrustum(cameraPlanes))
+            {
+                continue;
+            }
+
             glm::ivec2 offset = chunk.GetOffset();
 
+            glm::mat4 model = glm::mat4(1.0f);
             model = glm::translate(model, glm::vec3(offset.x, 0.0f, offset.y));
             shader.SetMat4("model", model); // don't forget this :sob:
 
@@ -166,6 +188,10 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
     if (key == GLFW_KEY_F3 && action == GLFW_PRESS) 
     {
         std::cout << "Camera Position: " + glm::to_string(camera.Position) << std::endl;
+    }
+    if (key == GLFW_KEY_P && action == GLFW_PRESS)
+    {
+        freezeFrustum = !freezeFrustum;
     }
 }
 

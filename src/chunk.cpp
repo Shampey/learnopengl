@@ -5,6 +5,7 @@
 #include <glm/glm.hpp>
 
 #include <memory>
+#include <array>
 
 Chunk::Chunk(glm::ivec2 coords) :
     chunkCoordinates(coords)
@@ -69,9 +70,28 @@ std::vector<Vertex> Chunk::BuildVertices() const
     return vertices;
 }
 
+// returns the integer offset from the world origin
 glm::ivec2 Chunk::GetOffset() const
 {
     return glm::ivec2(chunkCoordinates.x * SIZE, chunkCoordinates.y * SIZE);
+}
+
+bool Chunk::IsWithinCameraFrustum(std::array<glm::vec4, 6> planes) const
+{
+    glm::ivec2 offset = GetOffset();
+
+    glm::vec3 min(offset.x - 0.5f, -0.5f, offset.y - 0.5f);
+    glm::vec3 max = min + glm::vec3(Chunk::SIZE);
+
+    for (const glm::vec4& plane : planes) {
+        glm::vec3 corner(plane.x >= 0 ? max.x : min.x,
+                        plane.y >= 0 ? max.y : min.y,
+                        plane.z >= 0 ? max.z : min.z);
+        if (glm::dot(glm::vec3(plane), corner) + plane.w < 0)
+            return false;
+    }
+
+    return true;
 }
 
 void Chunk::RebuildMesh()
