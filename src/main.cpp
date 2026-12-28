@@ -2,8 +2,8 @@
 #include "camera.h"
 #include "vertex.h"
 #include "mesh.h"
-#include "cube.h"
 #include "block.h"
+#include "chunk.h"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -68,35 +68,14 @@ int main()
     lastFrame = currentFrame;
 
     glEnable(GL_DEPTH_TEST);
-
     glEnable(GL_CULL_FACE);
 
     Shader shader("shaders/vertex.glsl", "shaders/fragment.glsl");
 
-    std::vector<Vertex> vertices = getCubeVertices();
+    Chunk chunk;
+    std::vector<Vertex> vertices = chunk.buildVertices();
 
-    glm::vec3 cubePositions[] = 
-    {
-        glm::vec3( 0.0f,  0.0f,  0.0f), 
-        glm::vec3( 2.0f,  5.0f, -15.0f), 
-        glm::vec3(-1.5f, -2.2f, -2.5f),  
-        glm::vec3(-3.8f, -2.0f, -12.3f),  
-        glm::vec3( 2.4f, -0.4f, -3.5f),  
-        glm::vec3(-1.7f,  3.0f, -7.5f),  
-        glm::vec3( 1.3f, -2.0f, -2.5f),  
-        glm::vec3( 1.5f,  2.0f, -2.5f), 
-        glm::vec3( 1.5f,  0.2f, -1.5f), 
-        glm::vec3(-1.3f,  1.0f, -1.5f)  
-    };
-
-    Mesh cube(vertices);
-
-    std::vector<Block> blocks;
-    for (unsigned int x = 0; x < 16; x++) {
-        for (unsigned int z = 0; z < 16; z++) {
-            blocks.push_back({{static_cast<float>(x), 0.0f, static_cast<float>(z)}, BlockType::Grass});
-        }
-    }
+    Mesh chunk_mesh(vertices);
 
     while(!glfwWindowShouldClose(window)) 
     {
@@ -117,14 +96,10 @@ int main()
         shader.setMat4("projection", projection);
         shader.setMat4("view", view);
 
-        for (Block block : blocks)
-        {
-            glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, block.position);
+        glm::mat4 model = glm::mat4(1.0f);
 
-            shader.setMat4("model", model);
-            cube.draw();
-        }
+        shader.setMat4("model", model);
+        chunk_mesh.draw();
 
         glfwSwapBuffers(window);
         glfwPollEvents();

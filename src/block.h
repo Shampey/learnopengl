@@ -1,15 +1,22 @@
 #pragma once
 
+#include "vertex.h"
+
 #include <glm/glm.hpp>
 
-enum class BlockType 
+#include <array>
+
+enum class BlockType
 {
-    Grass,
-    Stone,
+    AIR, // default value since it's the first in the enum
+    GRASS,
+    STONE,
 };
 
-struct Block 
+struct Face
 {
-    glm::vec3 position;
-    BlockType type;
+    glm::ivec3 offset;
+    std::array<Vertex, 6> vertices;
 };
+
+extern const std::array<Face, 6> FACES;
